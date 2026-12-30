@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ሱቅ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:sans-serif;margin:0;padding:16px;background:#f5f5f5}
+h1{text-align:center}
+.item{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.name{font-weight:bold}
+.price{color:#2a7;margin-top:4px}
+button{background:#2481cc;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:16px}
+#total{text-align:center;font-size:18px;margin-top:16px}
+</style>
+</head>
+<body>
+<h1>የኤሌክትሮኒክስ ሱቅ</h1>
+<div class="item"><div><div class="name">ኤርፎድ ፕሮ 5 ኤስ</div><div class="price">1500 ብር</div></div><button onclick="add(1500)">ጨምር</button></div>
+<div class="item"><div><div class="name">ቻርጀር ቲ ማክስ</div><div class="price">1500 ብር</div></div><button onclick="add(1500)">ጨምር</button></div>
+<div class="item"><div><div class="name">ቪገር ፓወር ባንክ</div><div class="price">3000 ብር</div></div><button onclick="add(3000)">ጨምር</button></div>
+<div id="total">ጠቅላላ፦ 0 ብር</div>
+<script>
+var tg=window.Telegram.WebApp;tg.expand();
+var sum=0;
+function add(p){sum+=p;document.getElementById('total').innerText='ጠቅላላ፦ '+sum+' ብር';}
+</script>
+</body>
+</html>
