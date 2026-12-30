@@ -1,30 +1,112 @@
 <!DOCTYPE html>
-<html lang="am">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ሱቅ</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Yegna Fast Delivery</title>
 <style>
-body{font-family:sans-serif;margin:0;padding:16px;background:#f5f5f5}
-h1{text-align:center}
-.item{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.name{font-weight:bold}
-.price{color:#2a7;margin-top:4px}
-button{background:#2481cc;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:16px}
-#total{text-align:center;font-size:18px;margin-top:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:#f4f6f5;color:#123}
+.top{background:#0d4d3a;color:#fff;padding:14px 16px;font-size:20px;font-weight:bold}
+.top small{display:block;font-size:12px;font-weight:normal;opacity:.8}
+.search{padding:10px 12px;background:#fff}
+.search input{width:100%;padding:10px 14px;border:1px solid #cfd8d4;border-radius:20px;font-size:15px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#fff}
+.tab{white-space:nowrap;padding:6px 14px;border-radius:16px;background:#e8efec;font-size:14px}
+.tab.on{background:#0d4d3a;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;padding-bottom:80px}
+.card{background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 3px #0002}
+.pic{height:90px;border-radius:8px;background:#e8efec;display:flex;align-items:center;justify-content:center;font-size:44px}
+.name{margin:8px 0 4px;font-size:14px;min-height:36px}
+.price{font-weight:bold;color:#0d4d3a}
+.card button{margin-top:6px;width:100%;padding:8px;border:0;border-radius:8px;background:#f5a623;font-weight:bold}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd}
+.nav div{flex:1;text-align:center;padding:10px;font-size:13px}
 </style>
 </head>
 <body>
-<h1>የኤሌክትሮኒክስ ሱቅ</h1>
-<div class="item"><div><div class="name">ኤርፎድ ፕሮ 5 ኤስ</div><div class="price">1500 ብር</div></div><button onclick="add(1500)">ጨምር</button></div>
-<div class="item"><div><div class="name">ቻርጀር ቲ ማክስ</div><div class="price">1500 ብር</div></div><button onclick="add(1500)">ጨምር</button></div>
-<div class="item"><div><div class="name">ቪገር ፓወር ባንክ</div><div class="price">3000 ብር</div></div><button onclick="add(3000)">ጨምር</button></div>
-<div id="total">ጠቅላላ፦ 0 ብር</div>
+<div class="top">Yegna Fast Delivery<small>ፈጣን የኤሌክትሮኒክስ ማቅረቢያ</small></div>
+<div class="search"><input id="q" placeholder="ፈልግ... Search"></div>
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="grid"></div>
+<div class="nav"><div>🏠 Home</div><div>🛒 Cart: <b id="cnt">0</b></div></div>
 <script>
-var tg=window.Telegram.WebApp;tg.expand();
-var sum=0;
-function add(p){sum+=p;document.getElementById('total').innerText='ጠቅላላ፦ '+sum+' ብር';}
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+
+const cats = ['All','Electronics','Home Appliance','Groceries'];
+const products = [
+  {id:1, cat:'Electronics', icon:'🔌', name:'ቻርጀር', price:500},
+  {id:2, cat:'Electronics', icon:'🎧', name:'ኤርፎን', price:700},
+  {id:3, cat:'Electronics', icon:'🔋', name:'ፓወር ባንክ', price:600},
+  {id:4, cat:'Home Appliance', icon:'💡', name:'LED መብራት', price:1400},
+  {id:5, cat:'Home Appliance', icon:'🗄️', name:'የጫማ መደርደሪያ', price:3200},
+  {id:6, cat:'Groceries', icon:'🧅', name:'ቀይ ሽንኩርት 1 ኪሎ', price:80}
+];
+
+let cat = 'All', text = '';
+const cart = {};
+
+function total(){
+  return products.reduce((s,p) => s + (cart[p.id]||0) * p.price, 0);
+}
+
+function drawTabs(){
+  const t = document.getElementById('tabs');
+  t.innerHTML = '';
+  cats.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'tab' + (c === cat ? ' on' : '');
+    d.textContent = c;
+    d.onclick = () => { cat = c; drawTabs(); drawGrid(); };
+    t.appendChild(d);
+  });
+}
+
+function drawGrid(){
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  products
+    .filter(p => (cat === 'All' || p.cat === cat) && p.name.toLowerCase().includes(text))
+    .forEach(p => {
+      const d = document.createElement('div');
+      d.className = 'card';
+      d.innerHTML = '<div class="pic">' + p.icon + '</div>' +
+        '<div class="name">' + p.name + '</div>' +
+        '<div class="price">' + p.price.toFixed(2) + ' ETB</div>';
+      const b = document.createElement('button');
+      b.textContent = 'ወደ ጋሪ ጨምር';
+      b.onclick = () => { cart[p.id] = (cart[p.id]||0) + 1; update(); };
+      d.appendChild(b);
+      g.appendChild(d);
+    });
+}
+
+function update(){
+  document.getElementById('cnt').textContent =
+    Object.values(cart).reduce((a,b) => a+b, 0);
+  const t = total();
+  if (t > 0) {
+    tg.MainButton.setText('ይዘዝ: ' + t + ' ብር');
+    tg.MainButton.show();
+  } else {
+    tg.MainButton.hide();
+  }
+}
+
+document.getElementById('q').oninput = e => {
+  text = e.target.value.toLowerCase();
+  drawGrid();
+};
+
+tg.MainButton.onClick(() => {
+  tg.sendData(JSON.stringify(cart));
+  tg.close();
+});
+
+drawTabs();
+drawGrid();
 </script>
 </body>
 </html>
