@@ -17,7 +17,8 @@ body{margin:0;font-family:sans-serif;background:#f4f6f5;color:#123}
 .tab.on{background:#0d4d3a;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;padding-bottom:80px}
 .card{background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 3px #0002}
-.pic{height:90px;border-radius:8px;background:#e8efec;display:flex;align-items:center;justify-content:center;font-size:44px}
+.pic{height:120px;border-radius:8px;background:#e8efec;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
 .name{margin:8px 0 4px;font-size:14px;min-height:36px}
 .price{font-weight:bold;color:#0d4d3a}
 .card button{margin-top:6px;width:100%;padding:8px;border:0;border-radius:8px;background:#f5a623;font-weight:bold}
@@ -37,12 +38,12 @@ tg.ready(); tg.expand();
 
 const cats = ['All','Electronics','Home Appliance','Groceries'];
 const products = [
-  {id:1, cat:'Electronics', icon:'🔌', name:'ቻርጀር', price:500},
-  {id:2, cat:'Electronics', icon:'🎧', name:'ኤርፎን', price:700},
-  {id:3, cat:'Electronics', icon:'🔋', name:'ፓወር ባንክ', price:600},
-  {id:4, cat:'Home Appliance', icon:'💡', name:'LED መብራት', price:1400},
-  {id:5, cat:'Home Appliance', icon:'🗄️', name:'የጫማ መደርደሪያ', price:3200},
-  {id:6, cat:'Groceries', icon:'🧅', name:'ቀይ ሽንኩርት 1 ኪሎ', price:80}
+  {id:1, cat:'Electronics', img:'charger.jpg', name:'ቻርጀር', price:500},
+  {id:2, cat:'Electronics', img:'earphone.jpg', name:'ኤርፎን', price:700},
+  {id:3, cat:'Electronics', img:'powerbank.jpg', name:'ፓወር ባንክ', price:600},
+  {id:4, cat:'Home Appliance', img:'ledlight.jpg', name:'LED መብራት', price:1400},
+  {id:5, cat:'Home Appliance', img:'shoerack.jpg', name:'የጫማ መደርደሪያ', price:3200},
+  {id:6, cat:'Groceries', img:'onion.jpg', name:'ቀይ ሽንኩርት 1 ኪሎ', price:80}
 ];
 
 let cat = 'All', text = '';
@@ -72,7 +73,7 @@ function drawGrid(){
     .forEach(p => {
       const d = document.createElement('div');
       d.className = 'card';
-      d.innerHTML = '<div class="pic">' + p.icon + '</div>' +
+      d.innerHTML = '<div class="pic"><img src="' + p.img + '" alt=""></div>' +
         '<div class="name">' + p.name + '</div>' +
         '<div class="price">' + p.price.toFixed(2) + ' ETB</div>';
       const b = document.createElement('button');
